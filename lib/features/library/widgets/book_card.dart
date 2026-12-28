@@ -149,20 +149,18 @@ class BookGridCard extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  if (pct > 0)
-                    Text(
-                      '$pct%',
+                  Flexible(
+                    child: Text(
+                      pct > 0 ? '$pct%' : book.readingStatus.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.primary,
-                      ),
-                    )
-                  else
-                    Text(
-                      book.readingStatus.label,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                        color: pct > 0
+                            ? colors.primary
+                            : colors.onSurfaceVariant,
                       ),
                     ),
+                  ),
                   if (readingTime != null) ...[
                     Text(
                       ' · ',

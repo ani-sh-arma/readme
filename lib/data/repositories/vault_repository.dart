@@ -31,10 +31,13 @@ class VaultRepository {
   VaultRepository({
     IndexDatabase? database,
     DevicePrefsService? devicePrefs,
+    this.enableWatcher = true,
   })  : _db = database ?? IndexDatabase(),
         _devicePrefs = devicePrefs ?? DevicePrefsService() {
     _dao = _db.indexDao;
   }
+
+  final bool enableWatcher;
 
   static const Uuid _uuid = Uuid();
   static const Duration _watchDebounce = Duration(milliseconds: 800);
@@ -177,12 +180,14 @@ class VaultRepository {
       }
     });
 
-    _watchSub = fs.watchChanges().listen((_) {
-      _watchDebounceTimer?.cancel();
-      _watchDebounceTimer = Timer(_watchDebounce, () {
-        unawaited(syncNow());
+    if (enableWatcher) {
+      _watchSub = fs.watchChanges().listen((_) {
+        _watchDebounceTimer?.cancel();
+        _watchDebounceTimer = Timer(_watchDebounce, () {
+          unawaited(syncNow());
+        });
       });
-    });
+    }
 
     await syncService.sync();
   }
